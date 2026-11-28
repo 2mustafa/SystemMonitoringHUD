@@ -1,0 +1,39 @@
+/* Bundled fonts (SIL Open Font License, see fonts/OFL*.txt) and font themes. */
+/* Vazirmatn (Persian / Arabic script only, variable weight). Latin text keeps the theme fonts. */
+@font-face { font-family: 'Vazirmatn'; font-weight: 100 900; font-display: swap; ascent-override: 92%; descent-override: 26%; line-gap-override: 0%; src: url('fonts/vazirmatn-nl-variable.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Chakra Petch'; font-weight: 400; src: url('fonts/chakra-petch-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-weight: 500; src: url('fonts/chakra-petch-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-weight: 600; src: url('fonts/chakra-petch-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-weight: 700; src: url('fonts/chakra-petch-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Oxanium'; font-weight: 400; src: url('fonts/oxanium-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Oxanium'; font-weight: 500; src: url('fonts/oxanium-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Oxanium'; font-weight: 600; src: url('fonts/oxanium-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Oxanium'; font-weight: 700; src: url('fonts/oxanium-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 400; src: url('fonts/rajdhani-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 500; src: url('fonts/rajdhani-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 600; src: url('fonts/rajdhani-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 700; src: url('fonts/rajdhani-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Orbitron'; font-weight: 400; src: url('fonts/orbitron-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Orbitron'; font-weight: 500; src: url('fonts/orbitron-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Orbitron'; font-weight: 600; src: url('fonts/orbitron-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Orbitron'; font-weight: 700; src: url('fonts/orbitron-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Exo 2'; font-weight: 400; src: url('fonts/exo-2-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Exo 2'; font-weight: 500; src: url('fonts/exo-2-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Exo 2'; font-weight: 600; src: url('fonts/exo-2-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Exo 2'; font-weight: 700; src: url('fonts/exo-2-latin-700-normal.woff2') format('woff2'); }
+
+:root, :root[data-font="oxanium"] { --font-num: 'Oxanium', 'Vazirmatn', 'Segoe UI', sans-serif; --font-ui: 'Rajdhani', 'Vazirmatn', 'Segoe UI', sans-serif; --ui-weight: 600; }
+:root[data-font="orbitron"] { --font-num: 'Orbitron', 'Vazirmatn', 'Segoe UI', sans-serif; --font-ui: 'Exo 2', 'Vazirmatn', 'Segoe UI', sans-serif; --ui-weight: 500; }
+:root[data-font="rajdhani"] { --font-num: 'Rajdhani', 'Vazirmatn', 'Segoe UI', sans-serif; --font-ui: 'Rajdhani', 'Vazirmatn', 'Segoe UI', sans-serif; --ui-weight: 600; }
+:root[data-font="chakra"] { --font-num: 'Chakra Petch', 'Vazirmatn', 'Segoe UI', sans-serif; --font-ui: 'Chakra Petch', 'Vazirmatn', 'Segoe UI', sans-serif; --ui-weight: 500; }
+
+body { font-family: var(--font-ui); }
+svg text { font-family: var(--font-num); }
+
+/* Persian: Arabic script must not be letter-spaced (it breaks the joined letters). */
+html[lang="fa"] *, html[lang="fa"] *::before, html[lang="fa"] *::after { letter-spacing: 0 !important; }
+/* The dashboards keep their left-to-right layout; each text picks its own direction from its first letter,
+   so Persian lines read right to left while numbers and model names stay as they are. */
+html[lang="fa"][dir="ltr"] body { text-align: left; }
+html[lang="fa"][dir="ltr"] body * { unicode-bidi: plaintext; }
+html[lang="fa"][dir="ltr"] .legend i { margin-left: .5rem; }

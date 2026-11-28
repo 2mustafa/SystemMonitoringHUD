@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: file:; media-src file: 'self'">
+<title>HUD Monitor</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="full.css">
+<link rel="stylesheet" href="designs.css">
+</head>
+<body data-bg="live">
+<div id="bg-css" class="layer"></div>
+<svg id="bg-ink" class="layer" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="redblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="38"></feGaussianBlur></filter><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"></feGaussianBlur></filter><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.3" fill="#1a1a20"></circle></pattern><pattern id="dotsred" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#ff3b4a"></circle></pattern></defs><rect width="640" height="420" fill="#e4e4e9"></rect><rect x="470" y="0" width="170" height="150" fill="url(#dots)" opacity="0.18"></rect><rect x="0" y="300" width="190" height="120" fill="url(#dots)" opacity="0.14"></rect><ellipse cx="400" cy="150" rx="210" ry="120" fill="#a0101d" opacity="0.85" filter="url(#redblur)"></ellipse><ellipse cx="300" cy="230" rx="120" ry="70" fill="#5a0610" opacity="0.6" filter="url(#redblur)"></ellipse><g class="drift-a"><circle cx="49.0" cy="341.0" r="50.0" fill="#c4c4cd"></circle><circle cx="94.7" cy="321.3" r="40.0" fill="#c4c4cd"></circle><circle cx="135.6" cy="347.4" r="45.0" fill="#c4c4cd"></circle><circle cx="4.2" cy="353.2" r="37.5" fill="#c4c4cd"></circle><circle cx="72.7" cy="376.9" r="42.5" fill="#c4c4cd"></circle><circle cx="115.8" cy="379.6" r="32.5" fill="#c4c4cd"></circle><circle cx="32.9" cy="299.1" r="30.0" fill="#c4c4cd"></circle><circle cx="40.0" cy="330.0" r="47.0" fill="#f7f7f9"></circle><circle cx="87.5" cy="312.5" r="37.6" fill="#f7f7f9"></circle><circle cx="127.5" cy="337.5" r="42.3" fill="#f7f7f9"></circle><circle cx="-2.5" cy="345.0" r="35.2" fill="#f7f7f9"></circle><circle cx="65.0" cy="367.5" r="39.9" fill="#f7f7f9"></circle><circle cx="110.0" cy="372.5" r="30.5" fill="#f7f7f9"></circle><circle cx="27.5" cy="292.5" r="28.2" fill="#f7f7f9"></circle><circle cx="27.5" cy="317.5" r="22.5" fill="#ffffff"></circle><circle cx="77.5" cy="302.5" r="18.0" fill="#ffffff"></circle><circle cx="116.2" cy="326.2" r="20.2" fill="#ffffff"></circle></g><g class="drift-b"><circle cx="76.5" cy="47.9" r="36.0" fill="#c4c4cd"></circle><circle cx="109.4" cy="33.7" r="28.8" fill="#c4c4cd"></circle><circle cx="138.8" cy="52.5" r="32.4" fill="#c4c4cd"></circle><circle cx="44.3" cy="56.7" r="27.0" fill="#c4c4cd"></circle><circle cx="93.5" cy="73.7" r="30.6" fill="#c4c4cd"></circle><circle cx="124.6" cy="75.7" r="23.4" fill="#c4c4cd"></circle><circle cx="64.9" cy="17.8" r="21.6" fill="#c4c4cd"></circle><circle cx="70.0" cy="40.0" r="33.8" fill="#f7f7f9"></circle><circle cx="104.2" cy="27.4" r="27.1" fill="#f7f7f9"></circle><circle cx="133.0" cy="45.4" r="30.5" fill="#f7f7f9"></circle><circle cx="39.4" cy="50.8" r="25.4" fill="#f7f7f9"></circle><circle cx="88.0" cy="67.0" r="28.8" fill="#f7f7f9"></circle><circle cx="120.4" cy="70.6" r="22.0" fill="#f7f7f9"></circle><circle cx="61.0" cy="13.0" r="20.3" fill="#f7f7f9"></circle><circle cx="61.0" cy="31.0" r="16.2" fill="#ffffff"></circle><circle cx="97.0" cy="20.2" r="13.0" fill="#ffffff"></circle><circle cx="124.9" cy="37.3" r="14.6" fill="#ffffff"></circle></g><g class="drift-b"><circle cx="608.3" cy="360.1" r="46.0" fill="#c4c4cd"></circle><circle cx="650.3" cy="342.0" r="36.8" fill="#c4c4cd"></circle><circle cx="688.0" cy="366.0" r="41.4" fill="#c4c4cd"></circle><circle cx="567.1" cy="371.4" r="34.5" fill="#c4c4cd"></circle><circle cx="630.0" cy="393.1" r="39.1" fill="#c4c4cd"></circle><circle cx="669.8" cy="395.7" r="29.9" fill="#c4c4cd"></circle><circle cx="593.5" cy="321.6" r="27.6" fill="#c4c4cd"></circle><circle cx="600.0" cy="350.0" r="43.2" fill="#f7f7f9"></circle><circle cx="643.7" cy="333.9" r="34.6" fill="#f7f7f9"></circle><circle cx="680.5" cy="356.9" r="38.9" fill="#f7f7f9"></circle><circle cx="560.9" cy="363.8" r="32.4" fill="#f7f7f9"></circle><circle cx="623.0" cy="384.5" r="36.8" fill="#f7f7f9"></circle><circle cx="664.4" cy="389.1" r="28.1" fill="#f7f7f9"></circle><circle cx="588.5" cy="315.5" r="25.9" fill="#f7f7f9"></circle><circle cx="588.5" cy="338.5" r="20.7" fill="#ffffff"></circle><circle cx="634.5" cy="324.7" r="16.6" fill="#ffffff"></circle><circle cx="670.1" cy="346.5" r="18.6" fill="#ffffff"></circle></g><g class="drift-a"><circle cx="616.1" cy="97.5" r="34.0" fill="#c4c4cd"></circle><circle cx="647.2" cy="84.1" r="27.2" fill="#c4c4cd"></circle><circle cx="675.0" cy="101.8" r="30.6" fill="#c4c4cd"></circle><circle cx="585.7" cy="105.8" r="25.5" fill="#c4c4cd"></circle><circle cx="632.2" cy="121.9" r="28.9" fill="#c4c4cd"></circle><circle cx="661.6" cy="123.8" r="22.1" fill="#c4c4cd"></circle><circle cx="605.2" cy="69.0" r="20.4" fill="#c4c4cd"></circle><circle cx="610.0" cy="90.0" r="32.0" fill="#f7f7f9"></circle><circle cx="642.3" cy="78.1" r="25.6" fill="#f7f7f9"></circle><circle cx="669.5" cy="95.1" r="28.8" fill="#f7f7f9"></circle><circle cx="581.1" cy="100.2" r="24.0" fill="#f7f7f9"></circle><circle cx="627.0" cy="115.5" r="27.2" fill="#f7f7f9"></circle><circle cx="657.6" cy="118.9" r="20.8" fill="#f7f7f9"></circle><circle cx="601.5" cy="64.5" r="19.2" fill="#f7f7f9"></circle><circle cx="601.5" cy="81.5" r="15.3" fill="#ffffff"></circle><circle cx="635.5" cy="71.3" r="12.2" fill="#ffffff"></circle><circle cx="661.9" cy="87.4" r="13.8" fill="#ffffff"></circle></g><polygon points="95.7,289.9 379.7,179.1 377.0,172.4" fill="#7a7a86" opacity="0.9"></polygon><polygon points="112.4,296.8 259.3,241.6 256.4,234.5" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="149.0,348.2 278.8,298.9 276.6,293.6" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="-12.8,352.4 227.7,257.1 226.4,253.9" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="254.7,391.2 488.8,301.2 485.6,293.3" fill="#7a7a86" opacity="0.9"></polygon><polygon points="7.2,153.8 217.2,70.8 215.8,67.6" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="17.1,210.5 135.2,166.6 132.6,160.0" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="92.2,360.6 301.3,280.8 298.0,272.7" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="109.9,315.6 307.0,238.9 305.0,233.8" fill="#7a7a86" opacity="0.9"></polygon><polygon points="259.3,398.9 528.1,295.4 524.6,286.7" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="54.6,207.4 220.1,142.5 218.8,139.1" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="189.9,250.1 459.3,144.7 456.9,138.7" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="247.4,361.8 359.7,319.1 357.9,314.6" fill="#7a7a86" opacity="0.9"></polygon><polygon points="233.1,267.5 527.4,152.1 524.9,146.0" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="-18.1,307.4 238.6,206.6 236.5,201.6" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="-13.9,233.1 278.0,120.5 274.3,111.4" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="-4.6,211.6 126.1,160.7 124.7,157.4" fill="#7a7a86" opacity="0.9"></polygon><polygon points="199.1,194.4 415.4,110.8 412.8,104.3" fill="#0b0b0f" opacity="0.9"></polygon><polygon points="511.9,185.0 480.5,191.7 500.8,200.4 553.6,215.9 469.6,210.3 500.4,224.7 505.5,235.1 460.6,228.6 491.4,249.3 524.2,276.0 441.3,242.8 461.8,265.0 452.2,269.7 417.9,252.8 429.2,274.9 436.1,298.2 390.8,255.8 397.6,282.0 386.9,283.1 367.5,259.9 365.3,282.5 356.3,290.7 343.9,261.1 335.4,275.2 325.6,278.2 320.0,262.1 307.3,274.1 286.0,298.0 297.9,255.9 279.3,269.6 239.5,303.4 275.9,249.7 252.3,261.3 206.8,285.6 257.4,239.2 230.9,247.3 166.2,270.9 227.5,232.8 201.9,234.9 181.8,232.9 204.0,218.7 160.7,220.0 152.3,212.1 178.5,200.4 137.4,194.6 89.2,185.0 174.7,177.1 143.9,166.3 142.2,156.4 164.6,150.8 146.7,137.2 87.1,108.4 192.2,131.6 157.7,107.6 133.4,82.9 217.6,115.1 205.1,96.4 173.2,59.0 251.8,108.3 243.7,87.9 234.0,60.1 277.9,98.4 278.9,82.2 287.5,75.1 308.4,99.0 315.1,89.1 325.5,91.5 336.0,107.4 344.9,89.6 354.3,92.6 359.1,111.2 373.2,94.5 393.3,73.4 381.0,116.1 400.0,101.3 437.8,69.8 407.3,117.1 427.4,109.0 461.8,93.0 423.6,130.1 443.8,125.8 450.8,130.3 434.6,144.8 474.7,136.3 516.7,131.5 462.1,154.8 479.4,157.8 534.6,156.9 469.1,172.7 506.0,177.1" fill="#0a0a0e"></polygon><ellipse cx="370" cy="155" rx="110" ry="60" fill="url(#dotsred)" opacity="0.35"></ellipse><circle cx="209.1" cy="373.8" r="1.3" fill="#0a0a0e"></circle><circle cx="74.3" cy="132.2" r="4.2" fill="#0a0a0e"></circle><circle cx="317.9" cy="3.7" r="3.8" fill="#0a0a0e"></circle><circle cx="534.9" cy="108.2" r="3.4" fill="#0a0a0e"></circle><circle cx="579.6" cy="70.2" r="2.5" fill="#0a0a0e"></circle><circle cx="104.5" cy="107.7" r="2.3" fill="#0a0a0e"></circle><circle cx="114.0" cy="98.8" r="1.3" fill="#0a0a0e"></circle><circle cx="140.8" cy="25.7" r="4.1" fill="#0a0a0e"></circle><circle cx="308.4" cy="32.3" r="3.6" fill="#0a0a0e"></circle><circle cx="132.0" cy="107.7" r="3.9" fill="#0a0a0e"></circle><circle cx="581.3" cy="278.5" r="1.1" fill="#0a0a0e"></circle><circle cx="144.2" cy="88.5" r="1.8" fill="#0a0a0e"></circle><circle cx="261.7" cy="29.8" r="3.2" fill="#0a0a0e"></circle><circle cx="527.6" cy="116.7" r="1.0" fill="#0a0a0e"></circle><circle cx="255.1" cy="355.5" r="1.7" fill="#0a0a0e"></circle><circle cx="485.0" cy="359.8" r="3.3" fill="#0a0a0e"></circle><circle cx="61.9" cy="255.8" r="2.1" fill="#0a0a0e"></circle><circle cx="236.0" cy="66.3" r="2.5" fill="#0a0a0e"></circle><circle cx="508.5" cy="79.9" r="3.0" fill="#0a0a0e"></circle><circle cx="259.7" cy="305.6" r="2.7" fill="#0a0a0e"></circle><circle cx="492.0" cy="18.7" r="3.5" fill="#0a0a0e"></circle><circle cx="545.9" cy="140.4" r="1.6" fill="#0a0a0e"></circle><circle cx="134.0" cy="229.0" r="1.7" fill="#0a0a0e"></circle><circle cx="114.8" cy="275.1" r="2.7" fill="#0a0a0e"></circle><circle cx="223.9" cy="362.7" r="4.4" fill="#0a0a0e"></circle><circle cx="158.5" cy="222.2" r="1.1" fill="#0a0a0e"></circle><circle cx="469.4" cy="96.4" r="3.5" fill="#0a0a0e"></circle><circle cx="140.6" cy="121.8" r="3.8" fill="#0a0a0e"></circle><circle cx="536.5" cy="200.8" r="2.6" fill="#0a0a0e"></circle><circle cx="626.0" cy="214.9" r="1.8" fill="#0a0a0e"></circle><circle cx="457.9" cy="281.1" r="3.2" fill="#0a0a0e"></circle><circle cx="91.6" cy="242.9" r="3.3" fill="#0a0a0e"></circle><circle cx="257.5" cy="58.9" r="2.7" fill="#0a0a0e"></circle><polygon points="249.6,205.0 241.3,206.4 248.2,215.2 240.3,210.5 238.0,216.6 236.3,209.1 228.7,214.3 232.5,207.3 223.1,205.0 232.8,202.8 225.8,192.8 236.1,200.5 238.0,187.4 240.6,198.8 245.5,197.5 244.2,202.4" fill="#f4f4f6"></polygon><polyline points="20,20 48,44 44,70 70,96 66,118" fill="none" stroke="#2a2a30" stroke-width="1.2"></polyline><polyline points="48,44 80,52 96,80" fill="none" stroke="#2a2a30" stroke-width="1"></polyline><polyline points="560,250 590,232 604,260 630,248" fill="none" stroke="#2a2a30" stroke-width="1"></polyline><rect x="470" y="250" width="46" height="9" fill="#1fb5a8" transform="rotate(-22 470 250) skewX(-30)"></rect><rect x="205" y="120" width="30" height="6" fill="#1fb5a8" transform="rotate(-22 205 120) skewX(-30)"></rect><rect x="520" y="300" width="22" height="5" fill="#1fb5a8" transform="rotate(-22 520 300) skewX(-30)"></rect><g class="flare"><line x1="370" y1="146" x2="490" y2="94" stroke="#9fc4ff" stroke-width="5" filter="url(#glow)"></line><line x1="390" y1="76" x2="470" y2="164" stroke="#9fc4ff" stroke-width="5" filter="url(#glow)"></line><line x1="370" y1="146" x2="490" y2="94" stroke="#ffffff" stroke-width="1.6"></line><line x1="390" y1="76" x2="470" y2="164" stroke="#ffffff" stroke-width="1.6"></line><circle cx="430" cy="120" r="5" fill="#ffffff" filter="url(#glow)"></circle></g></svg>
+<svg id="bg-hex" class="layer" aria-hidden="true"><defs><pattern id="hexgrid" width="30" height="52" patternUnits="userSpaceOnUse"><path d="M15 0 L15 8.66 L30 17.3 L30 34.6 L15 43.3 L0 34.6 L0 17.3 L15 8.66 M15 43.3 L15 52" fill="none" stroke="#8a8aa0" stroke-width="0.8"></path></pattern></defs><rect width="100%" height="100%" fill="url(#hexgrid)"></rect></svg>
+<video id="bg-video" class="layer" muted loop autoplay playsinline></video>
+<canvas id="bg-live" class="layer" aria-hidden="true"></canvas>
+<img id="bg-img-a" class="layer bgimg" alt=""><img id="bg-img-b" class="layer bgimg" alt="">
+
+<div class="wrap">
+  <header class="head panel">
+    <div>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date" id="date">----------</div>
+    </div>
+    <div class="mid">
+      <div class="label" id="sys-label">WORKSTATION</div>
+      <div class="stripes"></div>
+      <div class="alert-strip" id="alert" role="alert"><button type="button" class="alert-open" id="alert-open"><span id="alert-text"></span></button><button type="button" class="alert-x" id="alert-x" aria-label="Mark as seen" title="Mark as seen">✕</button></div>
+    </div>
+    <div class="kvs">
+      <div class="kv"><span>TODAY</span><b id="today">—</b></div>
+      <div class="kv"><span>MONTH</span><b id="month">—</b></div>
+      <div class="kv"><span>ON SINCE BOOT</span><b id="uptime">—</b></div>
+    </div>
+    <div class="btns">
+      <button class="btn has-hdot" id="health" type="button" aria-label="System health" title="System health"><svg class="shield" viewBox="0 0 24 24" aria-hidden="true"><path class="sh" d="M12 2.2 4.2 5v6.6c0 5 3.4 8.6 7.8 10.2 4.4-1.6 7.8-5.2 7.8-10.2V5z"></path><path class="ok" d="m8.2 12.2 2.6 2.6 5-5.2"></path><path class="bad" d="M12 7.2v6.1M12 16.4v.4"></path></svg></button>
+      <button class="btn" id="btn-window" type="button" aria-label="Window mode (Esc)" title="Window mode (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6"></path><path d="M20 10h-6V4"></path><path d="M14 10l7-7"></path><path d="M3 21l7-7"></path></svg>
+      </button>
+      <button class="btn" id="btn-menu" type="button" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="main">
+    <div class="dev cpu panel">
+      <div class="label"><b>CPU</b> · <span id="cpu-name">—</span></div>
+      <div class="dev-body">
+        <svg class="dial" id="cpu-dial" viewBox="0 0 230 230" role="img" aria-label="CPU temperature"></svg>
+        <div class="info">
+          <div class="loadrow"><span class="big" id="cpu-load">—</span><span class="lbl">LOAD</span></div>
+          <div class="bar"><i id="cpu-bar"></i></div>
+          <div class="stats">
+            <div class="stat"><span>Clock</span><b id="cpu-clock">—</b></div>
+            <div class="stat"><span>Power</span><b id="cpu-power">—</b></div>
+            <div class="stat"><span>Vcore</span><b id="cpu-volt">—</b></div>
+            <div class="stat"><span>Avg load 2 min</span><b id="cpu-avg">—</b></div>
+            <div class="stat"><span>Peak temp</span><b id="cpu-peak">—</b></div>
+            <div class="stat"><span>Busiest core</span><b id="cpu-max">—</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="top3" id="top-cpu" data-label="TOP APPS"></div>
+      <div class="graphbox">
+        <div class="legend"><span><i></i>LOAD %</span><span><i class="w"></i>TEMP °C</span><span>LAST 2 MIN</span></div>
+        <svg class="graph" id="cpu-graph" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+    </div>
+
+    <div class="dev gpu panel">
+      <div class="label"><b>GPU</b> · <span id="gpu-name">—</span></div>
+      <div class="dev-body">
+        <svg class="dial" id="gpu-dial" viewBox="0 0 230 230" role="img" aria-label="GPU temperature"></svg>
+        <div class="info">
+          <div class="loadrow"><span class="big" id="gpu-load">—</span><span class="lbl">LOAD</span></div>
+          <div class="bar"><i id="gpu-bar"></i></div>
+          <div class="stats">
+            <div class="stat"><span>Clock</span><b id="gpu-clock">—</b></div>
+            <div class="stat"><span>Power</span><b id="gpu-power">—</b></div>
+            <div class="stat"><span>VRAM</span><b id="gpu-vram">—</b></div>
+            <div class="stat"><span>Peak temp</span><b id="gpu-peak">—</b></div>
+            <div class="stat"><span>Hot spot</span><b id="gpu-hot">—</b></div>
+            <div class="stat"><span>Mem load</span><b id="gpu-mem">—</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="top3" id="top-gpu" data-label="TOP APPS"></div>
+      <div class="graphbox">
+        <div class="legend"><span><i></i>LOAD %</span><span><i class="w"></i>TEMP °C</span><span>LAST 2 MIN</span></div>
+        <svg class="graph" id="gpu-graph" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="tiles">
+    <div class="tile panel">
+      <div class="label"><b>RAM</b></div>
+      <div class="big" id="ram-load">—</div>
+      <div class="bar"><i id="ram-bar"></i></div>
+      <div class="sub" id="ram-used">—</div>
+      <div class="top3 v" id="top-ram"></div>
+      <div class="foot" id="ram-free">—</div>
+    </div>
+    <div class="tile panel">
+      <div class="label"><b id="drv-letter">C:</b> · <span id="drv-name">—</span></div>
+      <div class="row"><span class="big" id="drv-used">—</span><small id="drv-temp"></small></div>
+      <div class="bar"><i id="drv-bar"></i></div>
+      <div class="sub" id="drv-space">—</div>
+      <div class="foot" id="drv-io">—</div>
+    </div>
+    <div class="tile net panel">
+      <div class="label"><b>NETWORK</b> · 5-MIN AVG · <span id="net-name">—</span></div>
+      <div class="speeds">
+        <div class="speed"><span>DOWNLOAD</span><b id="net-down">—</b></div>
+        <div class="speed up"><span>UPLOAD</span><b id="net-up">—</b></div>
+      </div>
+      <svg class="graph" id="net-graph" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="foot" id="net-total">—</div>
+    </div>
+    <div class="tile hist panel">
+      <div class="label"><b>ON-TIME</b> · <span id="hist-src">HISTORY</span></div>
+      <div class="htable">
+        <div class="hrow hhead"><span></span><span>ON</span><span>kWh</span><span>COST</span></div>
+        <div class="hrow"><span>TODAY</span><b id="h-today-on">—</b><b id="h-today-kwh">—</b><b id="h-today-cost">—</b></div>
+        <div class="hrow"><span>WEEK</span><b id="h-week-on">—</b><b id="h-week-kwh">—</b><b id="h-week-cost">—</b></div>
+        <div class="hrow"><span>MONTH</span><b id="h-month-on">—</b><b id="h-month-kwh">—</b><b id="h-month-cost">—</b></div>
+      </div>
+      <div class="bars" id="h-bars" aria-label="Hours on, last 7 days"></div>
+      <div class="foot" id="h-foot">—</div>
+    </div>
+    <div class="tile power panel">
+      <div class="label"><b>POWER</b> · <span id="pwr-src">—</span></div>
+      <div class="ptop"><span class="watts" id="pwr-watts">—</span></div>
+      <div class="batt" id="batt" hidden><span class="bico" aria-hidden="true"><i id="batt-fill"></i></span><span id="batt-text"></span></div>
+      <svg class="graph" id="pwr-graph" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="costs">
+        <div class="cost"><span>SINCE SWITCH-ON</span><b class="hot" id="pwr-cost">—</b></div>
+        <div class="cost"><span>PER HOUR</span><b id="pwr-rate">—</b></div>
+      </div>
+      <div class="top3 v" id="top-power" title="Estimated: CPU and GPU power shared by use"></div>
+      <div class="foot" id="pwr-kwh">—</div>
+    </div>
+  </section>
+</div>
+
+<script src="i18n.js"></script>
+<script src="lang-fa.js"></script>
+<script src="currency.js"></script>
+<script src="bg.js"></script><script src="full.js"></script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: file:;">
+<title>HUD Monitor — Settings</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<aside class="side">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div><b>HUD Monitor</b><small id="ver">—</small></div>
+  </div>
+  <nav id="nav" aria-label="Settings sections">
+    <button type="button" data-tab="general"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"></rect><path d="M8 20h8M12 16v4"></path></svg>General</button>
+    <button type="button" data-tab="look"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="8.5" cy="10" r="1.3"></circle><circle cx="12" cy="7.5" r="1.3"></circle><circle cx="15.5" cy="10" r="1.3"></circle><path d="M12 20.5c-1.5 0-2-1.2-1.4-2.4.6-1.2 0-2.6-1.6-2.6"></path></svg>Appearance</button>
+    <button type="button" data-tab="price"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>Electricity price</button>
+    <button type="button" data-tab="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg>Alerts</button>
+    <button type="button" data-tab="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>System health<span class="dot" id="nav-health"></span></button>
+    <button type="button" data-tab="procs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg>Processes<span class="dot" id="nav-procs"></span></button>
+    <button type="button" data-tab="sensors"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path></svg>Sensors &amp; data</button>
+    <button type="button" data-tab="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>About</button>
+  </nav>
+  <div class="side-foot">
+    <div class="now-price"><span>Price now</span><b id="side-price">—</b></div>
+    <div class="now-price"><span>Sensors</span><b id="side-lhm">—</b></div>
+  </div>
+</aside>
+
+<main id="main">
+
+<!-- ================= GENERAL ================= -->
+<section data-panel="general">
+  <h1>General</h1>
+  <p class="lead">How and where the dashboard appears.</p>
+
+  <h2>Display</h2>
+  <div class="cards two" role="radiogroup" aria-label="Display mode">
+    <label class="choice"><input type="radio" name="displayMode" value="fullscreen" data-key="displayMode"><span class="c-body"><b>Full screen</b><small>Fills the monitor the app is on. Esc switches to the window.</small></span></label>
+    <label class="choice"><input type="radio" name="displayMode" value="window" data-key="displayMode"><span class="c-body"><b>Window widget</b><small>A small 640×420 widget you can drag anywhere.</small></span></label>
+  </div>
+
+  <div class="rows">
+    <div class="row"><div><b>Language</b><small>Interface language.</small></div>
+      <select data-key="language"><option value="auto">Automatic (Windows)</option><option value="en">English</option><option value="fa">فارسی (Persian)</option></select></div>
+    <div class="row"><div><b>Widget size</b><small>Only for the window widget.</small></div>
+      <select data-key="zoom" data-type="num"><option value="0.75">75 %</option><option value="1">100 %</option><option value="1.25">125 %</option><option value="1.5">150 %</option><option value="2">200 %</option></select></div>
+    <div class="row"><div><b>Start with Windows</b><small>Adds HUD Monitor to Windows "Startup apps".</small></div>
+      <label class="switch"><input type="checkbox" id="startup"><span></span></label></div>
+    <div class="row"><div><b>Always on top</b><small>Keep the dashboard above other windows.</small></div>
+      <label class="switch"><input type="checkbox" data-key="alwaysOnTop"><span></span></label></div>
+    <div class="row"><div><b>Show in taskbar</b><small>Off = only the tray icon next to the clock.</small></div>
+      <label class="switch"><input type="checkbox" data-key="showInTaskbar"><span></span></label></div>
+  </div>
+
+</section>
+
+<!-- ================= APPEARANCE ================= -->
+<section data-panel="look">
+  <h1>Appearance</h1>
+  <p class="lead">Colours, panel style, fonts and backgrounds. Changes show on the dashboard straight away.</p>
+
+  <h2>Theme</h2>
+  <div class="themes" id="themes" role="radiogroup" aria-label="Theme"></div>
+  <div class="rows" id="custom-colors">
+    <div class="row"><div><b>Custom colours</b><small>Used by the "Custom" theme: CPU accent and GPU accent.</small></div>
+      <div class="inline"><input type="color" data-key="accent" aria-label="CPU accent"><input type="color" data-key="accent2" aria-label="GPU accent"></div></div>
+  </div>
+
+  <h2>Panel design</h2>
+  <div class="designs" id="designs" role="radiogroup" aria-label="Panel design"></div>
+
+  <h2>Font</h2>
+  <div class="rows">
+    <div class="row"><div><b>Font pair</b><small>Numbers + labels.</small></div>
+      <select data-key="fontTheme"><option value="oxanium">Oxanium + Rajdhani</option><option value="orbitron">Orbitron + Exo 2</option><option value="rajdhani">Rajdhani</option><option value="chakra">Chakra Petch</option></select></div>
+  </div>
+
+  <h2>Background</h2>
+  <div class="rows">
+    <div class="row"><div><b>Dashboard</b><small id="bg-file">—</small></div>
+      <select data-key="background" class="bg-select"></select></div>
+    <div class="row sub"><div></div><div class="inline">
+      <button type="button" class="btn" data-action="chooseImage">Image / GIF…</button>
+      <button type="button" class="btn" data-action="chooseSlideshow">Slideshow folder…</button>
+      <button type="button" class="btn" data-action="chooseVideo">Video…</button></div></div>
+    <div class="row"><div><b>Change picture every</b><small>For "All wallpapers" and slideshows.</small></div>
+      <select data-key="slideshowSeconds" data-type="num"><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="900">15 minutes</option><option value="3600">1 hour</option></select></div>
+  </div>
+</section>
+
+<!-- ================= PRICE ================= -->
+<section data-panel="price">
+  <h1>Electricity price</h1>
+  <p class="lead">Used for every cost on the dashboard. Each slice of energy is priced at the moment it was used, so night rates and hourly prices are counted correctly.</p>
+
+  <div class="price-hero">
+    <div><span class="k">Now</span><b id="p-now">—</b><small id="p-label">—</small></div>
+    <div class="right"><small id="p-updated">—</small><button type="button" class="btn" data-action="refreshPrice">Update now</button></div>
+  </div>
+  <p class="err" id="p-error" hidden></p>
+
+  <div class="rows cur-rows">
+    <div class="row"><div><b>Currency</b><small>For all costs and prices.</small></div>
+      <select data-key="currency" id="currency"></select></div>
+  </div>
+
+  <h2>How should prices be set?</h2>
+  <div class="cards three" role="radiogroup" aria-label="Price mode">
+    <label class="choice"><input type="radio" name="priceMode" value="location" data-key="priceMode"><span class="c-body"><b>Country average</b><small>The national household average for your country, updated automatically from Eurostat (twice a year).</small></span></label>
+    <label class="choice"><input type="radio" name="priceMode" value="dynamic" data-key="priceMode"><span class="c-body"><b>Dynamic tariff</b><small>Hourly or 15-minute prices (Tibber, Ostrom, …): the exchange price plus your fees.</small></span></label>
+    <label class="choice"><input type="radio" name="priceMode" value="manual" data-key="priceMode"><span class="c-body"><b>My own price</b><small>The price per kWh on your bill: one price, day and night rates, or tiers by monthly use. Any currency.</small></span></label>
+  </div>
+
+  <p class="note eur-only" id="eur-only" hidden>Country averages and exchange prices exist only in euros. With another currency, enter your own price.</p>
+
+  <div class="mode-box" data-mode="location">
+    <div class="rows">
+      <div class="row"><div><b>Country</b><small>Averages include grid fees, taxes and VAT. Your own contract may be cheaper or dearer.</small></div>
+        <select data-key="priceCountry" id="country"></select></div>
+    </div>
+  </div>
+
+  <div class="mode-box" data-mode="dynamic">
+    <div class="rows">
+      <div class="row"><div><b>Price zone</b><small>Day-ahead exchange prices from Energy-Charts (Fraunhofer ISE).</small></div>
+        <select data-key="priceZone" id="zone"></select></div>
+      <div class="row"><div><b>Your fees per kWh</b><small>Grid fee + levies + supplier margin, including VAT. It's on your tariff sheet.</small></div>
+        <div class="unit"><input type="number" step="0.01" min="-50" max="200" data-key="priceSurchargeCt" data-type="num"><span>ct/kWh</span></div></div>
+      <div class="row"><div><b>VAT on the exchange price</b><small>19 % in Germany.</small></div>
+        <div class="unit"><input type="number" step="1" min="0" max="50" data-key="priceVatPct" data-type="num"><span>%</span></div></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-head"><b>Today and tomorrow</b><span id="p-cheap">—</span></div>
+      <svg id="p-chart" class="chart" viewBox="0 0 960 200" preserveAspectRatio="none" role="img" aria-label="Electricity price over today and tomorrow"></svg>
+      <div class="chart-axis" id="p-axis"></div>
+      <small class="license" id="p-license"></small>
+    </div>
+  </div>
+
+  <div class="mode-box" data-mode="manual">
+    <div class="rows">
+      <div class="row"><div><b>Price type</b><small>How your electricity bill charges per kWh.</small></div>
+        <div class="seg" role="radiogroup" aria-label="Price type">
+          <label><input type="radio" name="priceManualKind" value="flat" data-key="priceManualKind"><span>One price</span></label>
+          <label><input type="radio" name="priceManualKind" value="daynight" data-key="priceManualKind"><span>Day and night</span></label>
+          <label><input type="radio" name="priceManualKind" value="tiered" data-key="priceManualKind"><span>Tiered</span></label>
+        </div></div>
+      <div class="row k-flat k-daynight"><div><b class="k-flat-only">Price per kWh</b><b class="k-daynight-only">Day price</b><small>The price per kWh on your bill, including tax.</small></div>
+        <div class="unit"><input type="number" step="any" min="0" data-key="pricePerKWh" data-type="num"><span class="cur-unit">€/kWh</span></div></div>
+      <div class="row k-daynight"><div><b>Night price</b></div>
+        <div class="unit"><input type="number" step="any" min="0" data-key="priceNightPerKWh" data-type="num"><span class="cur-unit">€/kWh</span></div></div>
+      <div class="row k-daynight"><div><b>Night hours</b></div>
+        <div class="inline"><input type="time" data-key="priceNightFrom"><span class="dim">to</span><input type="time" data-key="priceNightTo"></div></div>
+      <div class="row k-tiered tiers-head"><div><b>Tiers</b><small>The price per kWh rises with the household's total use in a month, as on stepped tariffs.</small></div></div>
+      <div class="k-tiered tiers" id="tiers"></div>
+      <div class="row k-tiered"><div><b>Rest of the household</b><small>Electricity the rest of your home uses per month, without this PC. The PC's use is added on top, so it is priced at the tier your home has reached.</small></div>
+        <div class="unit"><input type="number" step="1" min="0" data-key="priceTierHomeKWh" data-type="num"><span>kWh</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ALERTS ================= -->
+<section data-panel="alerts">
+  <h1>Alerts</h1>
+  <p class="lead">Live limits. When one is crossed, the dashboard shows a warning strip and Windows shows a notification.</p>
+  <div class="rows">
+    <div class="row"><div><b>Live alerts</b><small>Temperatures, memory and disk space.</small></div>
+      <label class="switch"><input type="checkbox" data-key="alertsEnabled"><span></span></label></div>
+    <div class="row"><div><b>Windows notifications</b><small>Also for crashes, hardware and disk errors found in the event log.</small></div>
+      <label class="switch"><input type="checkbox" data-key="alertNotify"><span></span></label></div>
+  </div>
+  <h2>Limits</h2>
+  <div class="rows limits">
+    <div class="row"><div><b>CPU temperature</b><small>Most desktop CPUs slow down at 95–100 °C. Must stay above the limit for 20 s.</small></div>
+      <div class="unit"><input type="number" min="50" max="110" step="1" data-key="alertCpuTemp" data-type="num"><span>°C</span></div></div>
+    <div class="row"><div><b>GPU temperature</b><small>Must stay above the limit for 20 s.</small></div>
+      <div class="unit"><input type="number" min="50" max="110" step="1" data-key="alertGpuTemp" data-type="num"><span>°C</span></div></div>
+    <div class="row"><div><b>RAM in use</b><small>Must stay above the limit for 1 minute.</small></div>
+      <div class="unit"><input type="number" min="50" max="100" step="1" data-key="alertRamPct" data-type="num"><span>%</span></div></div>
+    <div class="row"><div><b>Drive full</b><small>Any drive letter.</small></div>
+      <div class="unit"><input type="number" min="50" max="100" step="1" data-key="alertDiskPct" data-type="num"><span>%</span></div></div>
+    <div class="row"><div><b>Drive temperature</b><small>NVMe drives slow down when they get too hot.</small></div>
+      <div class="unit"><input type="number" min="40" max="100" step="1" data-key="alertDriveTemp" data-type="num"><span>°C</span></div></div>
+    <div class="row"><div><b>SSD wear</b><small>Share of the drive's rated write life used (from SMART).</small></div>
+      <div class="unit"><input type="number" min="10" max="100" step="1" data-key="alertWearPct" data-type="num"><span>%</span></div></div>
+  </div>
+  <p class="note">Crashes, unexpected shutdowns, hardware (WHEA), GPU-driver and disk errors from the Windows event log are always checked. Harmless noise, such as DistributedCOM 10016, is ignored.</p>
+</section>
+
+<!-- ================= HEALTH ================= -->
+<section data-panel="health">
+  <h1>System health</h1>
+  <div class="health-hero" id="h-hero">
+    <span class="h-icon" aria-hidden="true"></span>
+    <div><b id="h-title">Checking…</b><small id="h-shutdown">—</small></div>
+    <div class="right">
+      <button type="button" class="btn" data-action="refreshHealth">Check now</button>
+      <button type="button" class="btn" data-action="ack" data-arg="all">Mark all as seen</button>
+      <button type="button" class="btn ghost" data-action="eventViewer" id="btn-ev">Event Viewer</button>
+    </div>
+  </div>
+
+  <h2>Problems in the last 7 days</h2>
+  <div id="h-items" class="items"></div>
+
+  <h2>Drives</h2>
+  <div id="h-drives" class="drives"></div>
+  <p class="note" id="h-checked">—</p>
+</section>
+
+<!-- ================= PROCESSES ================= -->
+<section data-panel="procs">
+  <h1>Processes</h1>
+  <p class="lead">The programs using the most right now. Processes of the same program are grouped, like the apps in Task Manager.</p>
+  <div id="pr-hung" class="items"></div>
+  <div class="pr-head">
+    <div class="seg" id="pr-sort" role="radiogroup" aria-label="Sort by">
+      <button type="button" data-sort="cpu" role="radio">CPU</button>
+      <button type="button" data-sort="ram" role="radio">Memory</button>
+      <button type="button" data-sort="gpu" role="radio">GPU</button>
+      <button type="button" data-sort="watts" role="radio">Power</button>
+    </div>
+    <small id="pr-updated">—</small>
+  </div>
+  <div class="ptable" id="pr-table" role="table" aria-label="Processes"></div>
+  <p class="note">Power per program is an estimate: Windows doesn't measure it, so the measured CPU and GPU power is shared out by how much each program uses.</p>
+  <p class="note">The End button always asks first. Windows' own critical processes and HUD Monitor itself can't be ended here. Services and programs running as administrator need administrator rights; Windows asks for them.</p>
+</section>
+
+<!-- ================= SENSORS ================= -->
+<section data-panel="sensors">
+  <h1>Sensors &amp; data</h1>
+  <p class="lead">CPU temperature, voltages and PSU power come from LibreHardwareMonitor. GPU, network and laptop battery work without it.</p>
+  <div class="rows">
+    <div class="row"><div><b>LibreHardwareMonitor</b><small id="lhm-state">—</small></div>
+      <button type="button" class="btn" data-action="setupSensors" id="btn-sensors">Set up sensors…</button></div>
+    <div class="row"><div><b>Web server address</b><small>Normally http://127.0.0.1:8085/data.json (this PC only, password-protected)</small></div>
+      <input type="text" class="wide" data-key="lhmUrl" spellcheck="false"></div>
+    <div class="row"><div><b>Network adapter</b><small>Which adapter the internet tile shows.</small></div>
+      <select data-key="networkAdapter" id="adapter"></select></div>
+    <div class="row"><div><b>Drive shown on the dashboard</b><small>Drive letter.</small></div>
+      <select data-key="diskLetter" id="diskLetter"></select></div>
+  </div>
+  <h2>Power estimate</h2>
+  <div class="rows">
+    <div class="row"><div><b>PSU efficiency</b><small>Used when the PSU reports only its output power.</small></div>
+      <div class="unit"><input type="number" min="0.5" max="1" step="0.01" data-key="psuEfficiency" data-type="num"><span>×</span></div></div>
+    <div class="row"><div><b>Rest of the system</b><small>Board, RAM, drives and fans, when no PSU data exists. Laptops use 12 W while this is 45 W.</small></div>
+      <div class="unit"><input type="number" min="0" max="600" step="1" data-key="idleBaseWatts" data-type="num"><span>W</span></div></div>
+  </div>
+  <h2>Troubleshooting</h2>
+  <div class="rows">
+    <div class="row"><div><b>Hardware acceleration</b><small>Turn off if the dashboard stays black or flickers (restart needed).</small></div>
+      <label class="switch"><input type="checkbox" data-key="hardwareAcceleration"><span></span></label></div>
+    <div class="row"><div><b>Files</b><small id="files">—</small></div>
+      <div class="inline"><button type="button" class="btn" data-action="openSettingsFile">Settings file</button><button type="button" class="btn" data-action="openLog">Log file</button></div></div>
+    <div class="row"><div><b>Energy counters</b><small>Clears session, day and month totals.</small></div>
+      <button type="button" class="btn danger" data-action="resetEnergy">Reset…</button></div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section data-panel="about">
+  <h1>About</h1>
+  <div class="about">
+    <p><b>HUD Monitor <span id="about-ver"></span></b><br>Hardware dashboard for CPU, GPU, RAM, drives, network, power and cost.</p>
+    <h2>Data sources</h2>
+    <ul>
+      <li>Sensors: LibreHardwareMonitor (MPL 2.0), nvidia-smi, Windows performance counters.</li>
+      <li>Country electricity prices: Eurostat, dataset nrg_pc_204 (households, 2 500–4 999 kWh/year, all taxes). Offline fallback for Germany: BDEW 2026 average.</li>
+      <li>Exchange prices: Energy-Charts API by Fraunhofer ISE (German prices: Bundesnetzagentur | SMARD.de, CC BY 4.0).</li>
+      <li>On-time history and health checks: the Windows System event log.</li>
+    </ul>
+    <h2>Fonts</h2>
+    <p>Oxanium, Rajdhani, Orbitron, Exo 2, Chakra Petch and Vazirmatn (Persian), all under the SIL Open Font License.</p>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="i18n.js"></script>
+<script src="lang-fa.js"></script>
+<script src="currency.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>
