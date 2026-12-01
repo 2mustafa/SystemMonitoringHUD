@@ -593,7 +593,12 @@
     "Indian rupee": "روپیهٔ هند",
     "Japanese yen": "ین ژاپن",
     "Chinese yuan": "یوآن چین",
-    "UAE dirham": "درهم امارات"
+    "UAE dirham": "درهم امارات",
+    "Minimize": "کوچک کردن",
+    "Show": "نمایش",
+    "Hide": "پنهان کردن",
+    "Energy per day, last 7 days": "مصرف برق روزانه در 7 روز اخیر",
+    "{day}: {h} on · {kwh} kWh · {cost}": "{day}: {h} روشن · {kwh} kWh · {cost}"
   };
   if (typeof module === 'object' && module.exports) module.exports = FA;
   else if (root && root.HUDI18n) root.HUDI18n.register('fa', FA);

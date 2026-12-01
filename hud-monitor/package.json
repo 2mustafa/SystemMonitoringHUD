@@ -1,7 +1,7 @@
 {
   "name": "hud-monitor",
   "productName": "HUD Monitor",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Hardware dashboard for Windows: CPU, GPU, RAM, drives, network, power and electricity cost, health warnings and top apps",
   "main": "src/main.js",
   "private": true,

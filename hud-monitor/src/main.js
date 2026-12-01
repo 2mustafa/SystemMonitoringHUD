@@ -8,7 +8,7 @@ const { pathToFileURL } = require('url');
 const { parse } = require('./lhm');
 const { EnergyMeter } = require('./energy');
 const { NvidiaSmi, NetStats, BatteryStats, mergeGpu, mergeNet } = require('./fallbacks');
-const { readWindowsEvents, buildIntervals, summarize } = require('./history');
+const { readWindowsEvents, buildIntervals, subtractGaps, eventCounts, summarize } = require('./history');
 const { Net5 } = require('./net5');
 const { PriceService, COUNTRIES, ZONES, COUNTRY_ZONE } = require('./price');
 const { CURRENCIES, formatter: currencyFormatter } = require('../renderer/currency');
@@ -141,7 +141,11 @@ let firstRun = false;
 let smi = null;
 let netStats = null;
 let batteryStats = null;
-let intervals = null;          // Windows on-time intervals (null = not available)
+let rawIntervals = null;       // Windows on-time intervals from the event log (null = not available)
+let intervals = null;          // the same with the sleeps the app saw cut out
+let lastPollAt = 0;            // the 1-second timer standing still means the PC slept
+let suspendAt = 0;
+const SLEEP_GAP_MS = 90 * 1000;
 let historyReady = process.platform !== 'win32';
 let historyRefreshing = false;
 let startedAt = Date.now();
@@ -308,6 +312,12 @@ function showWidget() {
   win.show();
   win.focus();
 }
+// Minimize to the taskbar; without a taskbar button, hide to the tray (click the tray icon to bring it back).
+function minimizeWidget() {
+  if (!win || win.isDestroyed()) return;
+  if (settings.showInTaskbar) win.minimize(); else win.hide();
+  buildTrayMenu();
+}
 const isFull = () => settings.displayMode !== 'window';
 // The monitor the app is on: the current window, else where it was last, else where the mouse is.
 function currentDisplay() {
@@ -368,6 +378,7 @@ function createFullWindow() {
   win.webContents.on('render-process-gone', (_e, det) => { log('renderer gone', det); if (det.reason !== 'clean-exit') setTimeout(() => win && !win.isDestroyed() && win.reload(), 1000); });
   win.webContents.on('console-message', (_e, level, message) => { if (level >= 2) log('renderer:', message); });
   win.on('closed', () => { win = null; });
+  for (const ev of ['minimize', 'restore', 'show', 'hide']) win.on(ev, () => buildTrayMenu());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
 }
@@ -418,6 +429,7 @@ function createWindow() {
     rememberDisplay();
   });
   win.on('closed', () => { win = null; });
+  for (const ev of ['minimize', 'restore', 'show', 'hide']) win.on(ev, () => buildTrayMenu());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
 }
@@ -493,7 +505,7 @@ function menuTemplate() {
     { label: t('Settings…'), click: () => openSettings() },
     { label: healthMenuLabel(), click: () => openSettings('health') },
     { type: 'separator' },
-    { label: win && !win.isDestroyed() && win.isVisible() ? 'Hide widget' : 'Show widget', click: () => { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); else showWidget(); buildTrayMenu(); } },
+    { label: win && !win.isDestroyed() && win.isVisible() && !win.isMinimized() ? t('Hide') : t('Show'), click: () => { if (win && !win.isDestroyed() && win.isVisible() && !win.isMinimized()) win.hide(); else showWidget(); buildTrayMenu(); } },
     { type: 'separator' },
     { label: t('Full screen (on this monitor)'), type: 'checkbox', checked: isFull(), click: (m) => setMode(m.checked ? 'fullscreen' : 'window') },
     { label: t('Start with Windows (startup apps)'), type: 'checkbox', checked: startupEnabled(), click: (m) => setStartup(m.checked) },
@@ -750,26 +762,45 @@ async function refreshHistory() {
     const events = await readWindowsEvents(log);
     if (events) {
       const prevOpen = intervals && intervals.length && intervals[intervals.length - 1].open ? intervals[intervals.length - 1].start : null;
-      intervals = buildIntervals(events);
+      rawIntervals = buildIntervals(events);
+      applySleeps();
       const nowOpen = intervals.length && intervals[intervals.length - 1].open ? intervals[intervals.length - 1].start : null;
       if (prevOpen && nowOpen && prevOpen !== nowOpen && energy) energy.restartSession(); // woke up / new session
-      log(`event log: ${events.length} events, ${intervals.length} on-periods`);
+      const c = eventCounts(events);
+      log(`event log: ${events.length} events (boot ${c.boot}, off/sleep ${c.off}, wake ${c.wake}, modern standby ${c.standby}), ${intervals.length} on-periods`);
     }
   } finally {
     historyReady = true;
     historyRefreshing = false;
   }
 }
+// On-time = Windows history minus the sleeps the app saw (covers PCs that log no sleep events).
+function applySleeps() {
+  intervals = rawIntervals ? subtractGaps(rawIntervals, energy ? energy.data.sleeps : []) : null;
+}
+function noteSleep(from, to) {
+  if (!energy || !energy.markSleep(from, to)) return;
+  energy.save();
+  applySleeps();
+  log(`asleep ${new Date(from).toISOString()} – ${new Date(to).toISOString()} (${Math.round((to - from) / 60000)} min), not counted`);
+}
 function sessionUptime(model) {
   const last = intervals && intervals.length ? intervals[intervals.length - 1] : null;
   if (last && last.open) return Math.max(0, (Date.now() - last.start) / 1000);
-  const osUp = os.uptime();
+  const osUp = os.uptime(); // includes time asleep
   const psuUp = model.psu && model.psu.uptimeS;
-  return psuUp > 0 && psuUp < osUp ? psuUp : osUp;
+  let up = psuUp > 0 && psuUp < osUp ? psuUp : osUp;
+  const wake = energy ? energy.lastWake() : 0;
+  if (wake && wake < Date.now()) up = Math.min(up, (Date.now() - wake) / 1000);
+  return up;
 }
 
 let lhmErrorLogged = false;
 async function poll() {
+  const pt = Date.now();
+  // The timer stood still for a while: the PC was asleep (also when Windows sent no suspend event).
+  if (!paused && lastPollAt && pt - lastPollAt > SLEEP_GAP_MS) noteSleep(lastPollAt, pt);
+  if (!paused) lastPollAt = pt;
   if (paused) return;
   let model;
   try {
@@ -942,7 +973,9 @@ function saveHealthState() {
 }
 function currentSessionStart() {
   const last = intervals && intervals.length ? intervals[intervals.length - 1] : null;
-  return last && last.open ? last.start : Date.now() - os.uptime() * 1000;
+  if (last && last.open) return last.start;
+  const wake = energy ? energy.lastWake() : 0;
+  return Math.max(Date.now() - os.uptime() * 1000, wake || 0);
 }
 let healthBusy = false;
 async function refreshHealthEvents() {
@@ -1266,9 +1299,15 @@ function start() {
   }
 
   // Stop sampling while the PC sleeps.
-  powerMonitor.on('suspend', () => { paused = true; if (energy) { energy.pause(); energy.save(); } });
+  powerMonitor.on('suspend', () => { paused = true; suspendAt = Date.now(); if (energy) { energy.pause(); energy.save(); } });
   powerMonitor.on('resume', () => {
     paused = false;
+    const now = Date.now();
+    // Asleep from the suspend (or the last sample before it) until now.
+    const from = suspendAt && lastPollAt ? Math.min(suspendAt, lastPollAt) : suspendAt || lastPollAt;
+    if (from) noteSleep(from, now);
+    suspendAt = 0;
+    lastPollAt = now;
     detectDiskNumber();
     // New power-on session after waking: re-read the event log before counting again.
     if (process.platform === 'win32') { historyReady = false; startedAt = Date.now(); setTimeout(refreshHistory, 5000); setTimeout(refreshHealthEvents, 60000); }
@@ -1282,6 +1321,7 @@ function start() {
   }, 10 * 60 * 1000);
 
   ipcMain.on('set-mode', (_e, mode) => setMode(mode === 'window' ? 'window' : 'fullscreen'));
+  ipcMain.on('minimize', () => minimizeWidget());
   ipcMain.on('open-menu', () => {
     if (win && !win.isDestroyed()) Menu.buildFromTemplate(menuTemplate()).popup({ window: win });
   });
@@ -1327,7 +1367,8 @@ function start() {
     setInterval(feed, 2500);
   }
   if (process.env.HUD_SELFTEST_ONTIME) {
-    intervals = buildIntervals(JSON.parse(fs.readFileSync(process.env.HUD_SELFTEST_ONTIME, 'utf8')));
+    rawIntervals = buildIntervals(JSON.parse(fs.readFileSync(process.env.HUD_SELFTEST_ONTIME, 'utf8')));
+    applySleeps();
     historyReady = true;
   }
   if (process.env.HUD_SELFTEST_HUNG && procs) procs.ingestHung(JSON.parse(process.env.HUD_SELFTEST_HUNG), Date.now() - 40000);

@@ -247,6 +247,7 @@
   $('gear').addEventListener('click', () => window.hud && window.hud.openSettings());
   $('gear').addEventListener('contextmenu', (e) => { e.preventDefault(); if (window.hud) window.hud.openMenu(); });
   $('fs').addEventListener('click', () => window.hud && window.hud.setMode('fullscreen'));
+  $('min').addEventListener('click', () => window.hud && window.hud.minimize && window.hud.minimize());
   window.addEventListener('keydown', (e) => { if (e.key === 'F11') { e.preventDefault(); if (window.hud) window.hud.setMode('fullscreen'); } });
   if (window.hud) {
     window.hud.onStats(render);

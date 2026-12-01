@@ -2,6 +2,8 @@
 // Integrates power (W) over time into Wh and keeps:
 //   session      – since the PC was switched on / woke up (resumes across widget restarts)
 //   days         – per local day: measured Wh, the seconds they cover and what they cost (last 70 days)
+//   sleeps       – [start, end] periods (ms) the app saw the PC asleep (suspend/resume, or its timer
+//                  standing still), used to cut sleep out of on-time and never to count it as energy
 // Cost is added slice by slice at the price of that moment (night rates, hourly exchange prices).
 // Today / month totals are derived from `days`. Persisted in energy.json.
 const fs = require('fs');
@@ -9,6 +11,7 @@ const fs = require('fs');
 const MAX_STEP_S = 5; // ignore gaps (sleep, suspended widget) longer than this
 const PRICE_SLICE_MS = 15 * 60 * 1000; // longest span priced at one moment
 const KEEP_DAYS = 70;
+const MIN_SLEEP_MS = 60 * 1000;
 
 function dayKey(d) {
   const p = (n) => String(n).padStart(2, '0');
@@ -28,7 +31,7 @@ class EnergyMeter {
     this.dirty = false;
     this.started = false;
     this.priceAt = null; // (ms) => € per kWh, set by the app
-    this.data = { bootTime: 0, sessionWh: 0, sessionEstimatedWh: 0, sessionEur: 0, days: {}, lastSave: 0 };
+    this.data = { bootTime: 0, sessionWh: 0, sessionEstimatedWh: 0, sessionEur: 0, days: {}, sleeps: [], lastSave: 0 };
     try {
       const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
       Object.assign(this.data, raw);
@@ -38,6 +41,7 @@ class EnergyMeter {
         if (raw.day && raw.dayWh) this.data.days[raw.day] = { wh: raw.dayWh, s: 0 };
       }
     } catch (_) { /* first run */ }
+    if (!Array.isArray(this.data.sleeps)) this.data.sleeps = [];
   }
 
   price(ms) {
@@ -73,7 +77,10 @@ class EnergyMeter {
     const d = this.data;
     if (!this.started) {
       this.started = true;
-      const bootTime = now - uptimeS * 1000;
+      let bootTime = now - uptimeS * 1000;
+      // Never reach back across a sleep the app saw, whatever the uptime source says.
+      const wake = this.lastWake();
+      if (wake && wake > bootTime && wake <= now) bootTime = wake;
       if (Math.abs(bootTime - d.bootTime) < 120000 && d.lastSave > bootTime) {
         // Same power-on session as before: fill the gap since the last save.
         const from = Math.max(d.lastSave, bootTime);
@@ -84,7 +91,7 @@ class EnergyMeter {
       } else {
         // New session: estimate the time between switch-on and widget start.
         d.bootTime = bootTime;
-        const est = (watts * Math.max(0, uptimeS)) / 3600;
+        const est = (watts * Math.max(0, now - bootTime)) / 3600000;
         d.sessionWh = est;
         d.sessionEstimatedWh = est;
         d.sessionEur = this.addSpan(bootTime, now, watts);
@@ -107,6 +114,31 @@ class EnergyMeter {
     this.lastW = null;
   }
 
+  // The PC was asleep from `fromMs` to `toMs`: remember it and start a new session at `toMs`.
+  markSleep(fromMs, toMs) {
+    if (!(toMs - fromMs >= MIN_SLEEP_MS)) return false;
+    const list = this.data.sleeps.filter((g) => Array.isArray(g) && g[1] > g[0]);
+    list.push([fromMs, toMs]);
+    list.sort((a, b) => a[0] - b[0]);
+    const merged = [];
+    for (const g of list) {
+      const last = merged[merged.length - 1];
+      if (last && g[0] <= last[1]) last[1] = Math.max(last[1], g[1]);
+      else merged.push([g[0], g[1]]);
+    }
+    const cut = toMs - KEEP_DAYS * 86400000;
+    this.data.sleeps = merged.filter((g) => g[1] > cut).slice(-2000);
+    this.restartSession();
+    this.dirty = true;
+    return true;
+  }
+
+  // End of the latest sleep the app saw (ms), or 0.
+  lastWake() {
+    const s = this.data.sleeps;
+    return s.length ? s[s.length - 1][1] : 0;
+  }
+
   // A new power-on session (boot or wake) was detected outside tick().
   restartSession() {
     this.started = false;
@@ -115,7 +147,7 @@ class EnergyMeter {
   }
 
   reset() {
-    Object.assign(this.data, { sessionWh: 0, sessionEstimatedWh: 0, sessionEur: 0, days: {} });
+    Object.assign(this.data, { sessionWh: 0, sessionEstimatedWh: 0, sessionEur: 0, days: {} }); // sleeps stay: they are on-time facts, not counters
     this.dirty = true;
     this.save();
   }

@@ -44,6 +44,7 @@ What stays: the scheduled task *HUD Monitor Sensors* starts LibreHardwareMonitor
 
 It opens as a **full-screen dashboard** on the monitor the app is on. The layout scales to any resolution (1080p, 1440p, 4K, ultrawide).
 
+- The **–** button minimizes the dashboard or widget to the taskbar (or to the tray icon when *Show in taskbar* is off). Click the taskbar button or the tray icon to bring it back.
 - **Esc** or the ⤡ button switches to the 640×420 **widget**. Drag it to any monitor, then press ⤢ or **F11**, and it goes full screen *on that monitor*. The app remembers the monitor. Win+Shift+← / → also moves the full-screen dashboard.
 - **Start with Windows:** on first start HUD Monitor asks whether to add itself to *Startup apps*. Change it any time in Settings → General or in the tray menu.
 - **Settings:** the gear icon opens the settings window (General, Appearance, Electricity price, Alerts, System health, Processes, Sensors & data, About). Right-click the gear or the tray icon for the quick menu.
@@ -136,11 +137,15 @@ Everything else, such as the DistributedCOM 10016 errors every Windows logs, is 
 
 HUD Monitor reads the Windows **System event log** to see when the PC was switched on, shut down, went to sleep and woke up over the last two months:
 
-- The **On-time** tile shows hours on, kWh and cost for today, this week (from Monday) and this month, plus a bar chart of the last 7 days.
+- The **On-time** tile shows hours on, kWh and cost for today, this week (from Monday) and this month, plus a bar chart of the energy used on each of the last 7 days (hover a bar for its hours and cost).
 - For hours when HUD Monitor wasn't running, energy is **estimated** from your average measured power over the last 30 days. The tile shows what share of the month is estimated.
 - The header's TODAY and MONTH costs include that estimate.
 - The same log gives the real switch-on time, so *since switch-on* stays correct with Windows Fast Startup.
-- Sampling stops while the PC sleeps, so sleep time is never counted.
+- **Sleep is never counted**, neither as on-time nor as energy:
+  - Classic sleep (S3) and hibernate are read from Kernel-Power 42 and Power-Troubleshooter 1 / Kernel-Power 107.
+  - **Modern Standby** PCs (S0 low-power idle, check with `powercfg /a`) log Kernel-Power 506 / 507 instead; these are read too.
+  - HUD Monitor also records every sleep it sees itself (Windows' suspend/resume message, or its 1-second timer standing still for over 90 seconds), so on-time stays right even on PCs that log no sleep events at all.
+- Days that versions before 1.9.1 saved with sleep time counted in are scaled down to the real on-time when shown. Days older than the event log (about 9 weeks) stay as they are.
 
 **Vendor tools (for example Corsair iCUE):** some hold the PSU's USB link and block other programs. If the POWER tile says ESTIMATE instead of PSU or WALL, close the vendor tool and its background service.
 
@@ -212,7 +217,8 @@ Energy counters are in `%APPDATA%\HUD Monitor\energy.json` (measured kWh and cov
 3. **Black or flickering window.** Settings → Sensors & data → turn off *Hardware acceleration*, then restart.
 4. **CPU temperature shows "—".** It needs LibreHardwareMonitor *and* the PawnIO driver: run the sensor setup again and choose **Set up with driver**.
 5. **The log says "401".** HUD Monitor can't read the sensor password. Run the sensor setup again while signed in as the user who uses HUD Monitor.
-6. **Still stuck.** Open `%APPDATA%\HUD Monitor\hud.log` (tray → *Open log file*). Every start, error and connection problem is written there.
+6. **On-time or cost far too high (the PC sleeps a lot).** Check `hud.log` for the line *event log: … (boot …, off/sleep …, wake …, modern standby …)*. If *off/sleep* and *modern standby* are both 0, Windows isn't logging sleep; HUD Monitor then relies on the sleeps it sees itself (lines starting with *asleep*), which works from 1.9.1 on.
+7. **Still stuck.** Open `%APPDATA%\HUD Monitor\hud.log` (tray → *Open log file*). Every start, error and connection problem is written there.
 
 ## Build from source
 

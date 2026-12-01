@@ -8,5 +8,6 @@ contextBridge.exposeInMainWorld('hud', {
   openSettings: (tab) => ipcRenderer.send('open-settings', typeof tab === 'string' ? tab : undefined),
   ackHealth: (key) => ipcRenderer.send('health-ack', typeof key === 'string' ? key : 'all'),
   endTask: (t) => ipcRenderer.invoke('proc-kill', t && typeof t === 'object' ? { pid: Number(t.pid) || undefined, name: typeof t.name === 'string' ? t.name : '', group: !!t.group } : null),
-  setMode: (mode) => ipcRenderer.send('set-mode', mode === 'window' ? 'window' : 'fullscreen')
+  setMode: (mode) => ipcRenderer.send('set-mode', mode === 'window' ? 'window' : 'fullscreen'),
+  minimize: () => ipcRenderer.send('minimize')
 });

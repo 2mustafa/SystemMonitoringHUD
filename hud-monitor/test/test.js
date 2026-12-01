@@ -633,3 +633,72 @@ const { PriceService, parseEurostat, parseSpot, eurostatUrl } = require('../src/
   }
   console.log('PERSIAN INTERFACE TESTS PASSED');
 }
+
+// ---- 1.9.1: sleep must never count as on-time or energy ----
+{
+  const { buildIntervals, subtractGaps, summarize, eventCounts } = require('../src/history');
+  const T = (s) => new Date(s).getTime();
+  const iso = (s) => new Date(s).toISOString();
+
+  // Modern Standby PCs log Kernel-Power 506/507 instead of 42 / Power-Troubleshooter 1.
+  const ms = [
+    { p: 'Microsoft-Windows-Kernel-General', id: 12, t: iso('2026-11-29T18:00:00') },
+    { p: 'Microsoft-Windows-Kernel-Power', id: 506, t: iso('2026-11-29T20:00:00') },
+    { p: 'Microsoft-Windows-Kernel-Power', id: 507, t: iso('2026-11-30T19:00:00') }
+  ];
+  const now = T('2026-11-30T21:00:00');
+  const ivMs = buildIntervals(ms, now);
+  assert.deepStrictEqual(ivMs.map((x) => (x.end - x.start) / 3600000), [2, 2], 'standby is off-time');
+  assert.deepStrictEqual(eventCounts(ms), { boot: 1, off: 1, wake: 1, crash: 0, standby: 2 });
+
+  // A PC whose log shows no sleep at all: the sleeps the app saw are cut out.
+  const noSleep = buildIntervals([{ p: 'Microsoft-Windows-Kernel-General', id: 12, t: iso('2026-11-29T18:00:00') }], now);
+  const cut = subtractGaps(noSleep, [[T('2026-11-29T20:00:00'), T('2026-11-30T19:00:00')]]);
+  assert.deepStrictEqual(cut.map((x) => (x.end - x.start) / 3600000), [2, 2]);
+  assert.ok(!cut[0].open && cut[1].open && cut[1].start === T('2026-11-30T19:00:00'), 'session starts at the wake');
+  const sum = summarize(cut, {}, now, 200);
+  assert.ok(Math.abs(sum.today.onH - 2) < 1e-9, 'today 2 h on, not 21 h: ' + sum.today.onH);
+  assert.strictEqual(sum.sessionStart, T('2026-11-30T19:00:00'));
+
+  // Days saved by 1.9.0 with a sleep counted in are scaled down to the on-time.
+  const bad = { '2026-11-30': { wh: 12 * 280, s: 12 * 3600, eur: 12 * 0.28 * 0.35 } }; // 12 h at 280 W "measured"
+  const s2 = summarize(cut, bad, now, 200, 0.35);
+  assert.ok(Math.abs(s2.today.measuredKWh - 2 * 0.28) < 1e-6, 'scaled to 2 h: ' + s2.today.measuredKWh);
+  assert.ok(Math.abs(s2.today.totalEur - 2 * 0.28 * 0.35) < 1e-6);
+  // ...but days older than the Windows history are left alone
+  const s3 = summarize(cut, { '2026-11-01': { wh: 1000, s: 3600 } }, now, 200, 0.35);
+  assert.ok(Math.abs(s3.month.measuredKWh - 1) < 1e-9, 'uncovered days untouched');
+
+  // Energy meter: the 1.9.0 bug. Measured, slept 12 h, then the first sample after waking came with an
+  // uptime that still reached back to before the sleep (event log not re-read yet, or no wake event).
+  const run = (withSleep) => {
+    const f = path.join(os.tmpdir(), `energy-sleep-${withSleep}-${Date.now()}.json`);
+    const m = new EnergyMeter(f);
+    let t = T('2026-11-28T00:00:00');
+    const boot = t - 600000;
+    m.tick(280, 600, t);
+    for (let i = 0; i < 60; i++) { t += 1000; m.tick(280, (t - boot) / 1000, t); }
+    m.save(); m.data.lastSave = t; // suspend saves
+    m.pause();
+    const wake = t + 12 * 3600000;
+    if (withSleep) m.markSleep(t, wake); else m.restartSession();
+    const t2 = wake + 10000;
+    m.tick(170, (t2 - boot) / 1000, t2); // stale uptime: since the boot before the sleep
+    fs.unlinkSync(f);
+    return m;
+  };
+  const before = run(false), after = run(true);
+  assert.ok(before.data.days['2026-11-28'].wh > 2000, 'reproduces the 1.9.0 bug (sleep counted)');
+  const wh = after.data.days['2026-11-28'].wh;
+  assert.ok(wh < 10, 'no sleep counted, got ' + wh + ' Wh');
+  assert.ok(Math.abs(after.snapshot().sessionKWh - (170 * 10) / 3600 / 1000) < 1e-9, 'new session starts at the wake');
+  assert.strictEqual(after.lastWake(), T('2026-11-28T00:01:00') + 12 * 3600000);
+
+  // markSleep ignores short pauses and merges overlaps
+  const f3 = path.join(os.tmpdir(), `energy-merge-${Date.now()}.json`);
+  const m3 = new EnergyMeter(f3);
+  assert.strictEqual(m3.markSleep(0 + 1e12, 1e12 + 30000), false, 'under a minute is not sleep');
+  m3.markSleep(1e12, 1e12 + 3600000); m3.markSleep(1e12 + 1800000, 1e12 + 7200000);
+  assert.deepStrictEqual(m3.data.sleeps, [[1e12, 1e12 + 7200000]]);
+  console.log('SLEEP TESTS PASSED');
+}

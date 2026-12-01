@@ -140,7 +140,8 @@
       ? t(h.avgMeasured ? 'Avg {w} W · {p}% of month estimated' : 'Avg {w} W (assumed) · {p}% of month estimated', { w: Math.round(h.avgW), p: est })
       : t('Avg {w} W · Windows history not available', { w: Math.round(h.avgW) }));
     const bars = $('h-bars');
-    const max = Math.max(1, ...h.days7.map((d) => d.onH || 0));
+    // Bar height = energy used that day, so it follows the cost (hours on are in the tooltip).
+    const max = Math.max(0.05, ...h.days7.map((d) => (ok(d.totalKWh) ? d.totalKWh : 0)));
     if (bars.children.length !== 7) {
       bars.replaceChildren(...h.days7.map((_, i) => {
         const b = document.createElement('div'); b.className = 'bar7' + (i === 6 ? ' today' : '');
@@ -150,9 +151,9 @@
     }
     h.days7.forEach((d, i) => {
       const b = bars.children[i];
-      b.firstChild.style.height = `${Math.max(2, (100 * (d.onH || 0)) / max)}%`;
+      b.firstChild.style.height = `${Math.max(2, (100 * (ok(d.totalKWh) ? d.totalKWh : 0)) / max)}%`;
       b.lastChild.textContent = t(d.label);
-      b.title = t('{day}: {h} on · {kwh} kWh', { day: t(d.label), h: hours(d.onH), kwh: kwh(d.totalKWh) });
+      b.title = t('{day}: {h} on · {kwh} kWh · {cost}', { day: t(d.label), h: hours(d.onH), kwh: kwh(d.totalKWh), cost: money(eurOr(d.totalEur, d.totalKWh)) });
     });
   }
 
@@ -318,6 +319,18 @@
     power: (v) => `~${Math.round(v)} W`
   };
   function topNode(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+  // A list with less room than rows (short screens, tall fonts) hides the rows that don't fit
+  // completely instead of cutting one in half.
+  function fitTop() {
+    for (const box of document.querySelectorAll('.top3.v')) {
+      const rows = box.querySelectorAll('.tp');
+      for (const r of rows) r.style.visibility = '';
+      const bottom = box.getBoundingClientRect().bottom + 0.5;
+      for (const r of rows) if (r.getBoundingClientRect().bottom > bottom) r.style.visibility = 'hidden';
+    }
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(fitTop));
+
   function renderTop(pr) {
     for (const k of ['cpu', 'gpu', 'ram', 'power']) {
       const box = document.getElementById(`top-${k}`);
@@ -341,6 +354,7 @@
         box.appendChild(b);
       }
     }
+    fitTop();
   }
 
   // ---------- settings / controls ----------
@@ -365,6 +379,7 @@
   }
   $('btn-menu').addEventListener('click', () => window.hud && window.hud.openSettings());
   $('btn-window').addEventListener('click', () => window.hud && window.hud.setMode('window'));
+  $('btn-min').addEventListener('click', () => window.hud && window.hud.minimize && window.hud.minimize());
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' || e.key === 'F11') { e.preventDefault(); if (window.hud) window.hud.setMode('window'); }
   });

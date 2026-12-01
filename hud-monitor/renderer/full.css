@@ -154,11 +154,20 @@ body { font-weight: var(--ui-weight); }
 .top3.v .tp { max-width: none; padding: .18rem .5rem; }
 .power .top3 .tp b { color: var(--accent); }
 
-.power .graph { flex: 1 1 2rem; min-height: 1.6rem; }
+.power .graph { flex: 1 1 0; min-height: 1.2rem; }
 .power .top3.v .tp { padding: .12rem .5rem; }
 .tile { min-height: 0; overflow: hidden; }
 
 .power .batt { font-size: 1.05rem; margin: -.2rem 0 .1rem; }
 /* Laptops: the battery line takes the graph's room so the top-apps list and the footer never overlap. */
-.power .top3.v { flex-shrink: 0; }
 .power:has(.batt:not([hidden])) .graph { min-height: 0; flex-basis: 0; }
+/* Footers never shrink (with overflow: hidden they could be squeezed below their text height and
+   run into the line above). The graph gives way first; if the tile is still too short, the top-apps
+   list drops its last rows instead of overlapping. */
+.tile > .foot, .tile > .label { flex-shrink: 0; }
+.power { gap: .42rem; }
+/* fixed line heights, so taller font themes (Chakra Petch, Orbitron) keep room for three app rows */
+.power .cost span { line-height: 1.25; letter-spacing: .14em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.power .cost b { line-height: 1.1; }
+.power .top3.v { flex: 0 1 auto; min-height: 1.9rem; overflow: hidden; }
+.power .top3.v .tp { flex-shrink: 0; }
